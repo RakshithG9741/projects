@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useLanguage } from '../useLanguage';
+import API_BASE from '../config';
 import './Worker.css';
-
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 const WorkerDashboard = () => {
   const storedUser = JSON.parse(localStorage.getItem('user') || 'null');

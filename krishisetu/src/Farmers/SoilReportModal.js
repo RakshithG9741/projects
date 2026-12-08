@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import './Farmer.css';
+import API_BASE from '../config'; // adjust path to './config' if the file is directly inside src/
+
+// Example usage:
 
 // District-specific Soil & Seasonal Knowledge Base (Focused on Coastal & Malnad Karnataka)
 const DISTRICT_PROFILES = {

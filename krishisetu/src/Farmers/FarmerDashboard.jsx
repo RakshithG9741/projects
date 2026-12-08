@@ -4,9 +4,8 @@ import PostJobModal from './PostJobModal';
 import AiChatbot from './AiChatbot';
 import SoilReportModal from './SoilReportModal';
 import { useLanguage } from '../useLanguage';
+import API_BASE from '../config';
 import './Farmer.css';
-
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 const FarmerDashboard = () => {
   // 1. Dynamically read logged-in farmer details from localStorage

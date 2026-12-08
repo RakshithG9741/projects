@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import API_BASE from '../config'; // adjust path to './config' if the file is directly inside src/
+
+// Example usage:
+const res = await axios.post(`${API_BASE}/api/auth/login`, formData);
+
 
 const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 

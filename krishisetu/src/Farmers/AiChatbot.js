@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import axios from 'axios';
 import './Farmer.css';
+import API_BASE from '../config'; // adjust path to './config' if the file is directly inside src/
 
-const API_BASE = process.env.REACT_APP_API_URL || 'http://localhost:5000';
 
 const AiChatbot = () => {
   const user = JSON.parse(localStorage.getItem('user')) || { location: 'Mangaluru' };

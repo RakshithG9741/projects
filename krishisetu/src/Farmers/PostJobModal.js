@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import './Farmer.css';
+import API_BASE from '../config'; // adjust path to './config' if the file is directly inside src/
+
+// Example usage:
 
 const PostJobModal = ({ farmer, onClose, onJobPosted }) => {
   const [formData, setFormData] = useState({

@@ -142,6 +142,7 @@ const FarmerDashboard = () => {
     fetchLiveWeather();
     const weatherTimer = setInterval(fetchLiveWeather, 15 * 60 * 1000);
     return () => clearInterval(weatherTimer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user.location]);
 
   // 4. Sidebar Crop Profit Calculator State
@@ -227,6 +228,7 @@ const FarmerDashboard = () => {
       fetchNotifications();
     }, 4000);
     return () => clearInterval(poll);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleOpenNotifications = async () => {

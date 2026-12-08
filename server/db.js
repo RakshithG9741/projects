@@ -5,13 +5,13 @@ const Rate = require('./models/Rate');
 
 const connectDB = async () => {
   try {
-    await mongoose.connect('mongodb://localhost:27017/krishisetu');
-    console.log('✅ Connected to MongoDB Compass (Database: krishisetu)');
+    await mongoose.connect(process.env.MONGO_URI);
+    console.log('✅ Connected to MongoDB Atlas (Database: krishisetu)');
 
     // Remove any old invalid/plain admin records
     await User.deleteMany({ email: { $in: ['admin', 'admin@gmail.com'] } });
 
-    // Ensure Official Admin exists with valid schema fields (fullName & email)
+    // Ensure Official Admin exists
     const adminEmail = 'admin@krishisetu.com';
     const existingAdmin = await User.findOne({ email: adminEmail });
     if (!existingAdmin) {
@@ -47,7 +47,7 @@ const connectDB = async () => {
       console.log('📈 Initial Mangaluru Market & Fertilizer Rates seeded');
     }
   } catch (err) {
-    console.error('❌ MongoDB Connection Error:', err.message);
+    console.error('❌ MongoDB Atlas Connection Error:', err.message);
     process.exit(1);
   }
 };

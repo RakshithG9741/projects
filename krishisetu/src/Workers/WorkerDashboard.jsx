@@ -96,10 +96,10 @@ const WorkerDashboard = () => {
     );
   };
 
-  useEffect(() => {
+useEffect(() => {
     fetchWorkerData();
-    const poll = setInterval(fetchWorkerData, 4000);
-    return () => clearInterval(poll);
+    // (any interval/cleanup code you have here)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleAcceptJob = async (job) => {

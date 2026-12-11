@@ -1,0 +1,52 @@
+# .vercelignore - Files excluded from Vercel deployment
+# Only the production build output and necessary config should be deployed
+
+# Source code (not needed in production deployment)
+src/
+public/
+*.js
+*.jsx
+*.css
+*.json
+*.md
+
+# Config files (Vercel reads package.json, but these aren't needed)
+.eslintrc*
+.prettierrc*
+jest.config.*
+babel.config.*
+webpack.config.*
+
+# Development / Testing
+*.test.js
+*.spec.js
+setupTests.js
+reportWebVitals.js
+
+# Environment (use Vercel dashboard for env vars)
+.env
+.env.*
+!.env.example
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Logs
+*.log
+npm-debug.log*
+
+# Misc
+coverage/
+.nyc_output/
+*.pem

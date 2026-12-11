@@ -1,0 +1,38 @@
+version: "3.8"
+
+services:
+  # MongoDB database
+  db:
+    image: mongo:7-jammy
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: krishisetu
+
+  # Backend API (Node/Express)
+  server:
+    build: ./server
+    restart: always
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./server/.env
+    environment:
+      - PORT=5000
+    depends_on:
+      - db
+
+  # Frontend (React + nginx)
+  client:
+    build: ./krishisetu
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - server
+
+volumes:
+  mongo_data:

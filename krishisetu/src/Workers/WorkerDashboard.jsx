@@ -48,11 +48,29 @@ const WorkerDashboard = () => {
   const [activeTab, setActiveTab] = useState('AVAILABLE');
   const [cropFilter, setCropFilter] = useState('ALL');
   const [arrivalTimes, setArrivalTimes] = useState({});
+  const [openMapJobId, setOpenMapJobId] = useState(null);
 
   // Daily Wage Calculator State
   const [estWage, setEstWage] = useState(650);
   const [estDays, setEstDays] = useState(4);
   const [estBonus, setEstBonus] = useState(100);
+
+  // Build destination string from job location or farmer profile location
+  const getDestination = (job) => {
+    const place = job.locationName || job.farmerId?.location || 'Mangaluru';
+    return `${place}, Karnataka`;
+  };
+
+  // Open turn-by-turn Google Maps directions from worker's location to the farm
+  const openDirectionsToFarm = (job) => {
+    const origin = encodeURIComponent(`${worker.location || 'Mangaluru'}, Karnataka`);
+    const destination = encodeURIComponent(getDestination(job));
+    window.open(
+      `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -95,9 +113,10 @@ const WorkerDashboard = () => {
     );
   };
 
-useEffect(() => {
+  useEffect(() => {
     fetchWorkerData();
-    // (any interval/cleanup code you have here)
+    const poll = setInterval(fetchWorkerData, 5000);
+    return () => clearInterval(poll);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -116,6 +135,7 @@ useEffect(() => {
       alert(`✅ ${res.data.message || 'Job booked! Farmer has been notified of your arrival time.'}`);
       fetchWorkerData();
       setActiveTab('MY_JOBS');
+      setOpenMapJobId(job._id);
     } catch (err) {
       if (err.response?.data?.message) {
         alert(`⚠️ ${err.response.data.message}`);
@@ -147,6 +167,7 @@ useEffect(() => {
       alert(`✅ Job booked! Arrival time (${chosenArrival}) saved.`);
       fetchWorkerData();
       setActiveTab('MY_JOBS');
+      setOpenMapJobId(job._id);
     }
   };
 
@@ -354,6 +375,9 @@ useEffect(() => {
             ) : (
               filteredOpenJobs.map((job) => {
                 const totalJobPay = Number(job.dailyWage || 0) * Number(job.durationDays || 1);
+                const farmLocation =
+                  job.locationName || job.farmerId?.location || 'Mangaluru';
+
                 return (
                   <div key={job._id} className="worker-job-card">
                     <div style={{ flex: 1 }}>
@@ -373,7 +397,7 @@ useEffect(() => {
 
                       <p className="worker-job-loc">
                         👨‍🌾 Farmer: <strong>{job.farmerId?.fullName || 'Verified Farmer'}</strong> &nbsp;|&nbsp;
-                        📍 {job.locationName}
+                        📍 {farmLocation}
                         {job.notes && <> &nbsp;•&nbsp; 📝 {job.notes}</>}
                       </p>
                     </div>
@@ -402,7 +426,7 @@ useEffect(() => {
           </div>
         )}
 
-        {/* TAB 2: MY BOOKED & COMPLETED JOBS */}
+        {/* TAB 2: MY BOOKED & COMPLETED JOBS (WITH LOCATION, EMBEDDED MAP & ROUTE) */}
         {activeTab === 'MY_JOBS' && (
           <div className="worker-section-box">
             <h3 className="worker-section-title" style={{ marginBottom: '16px' }}>
@@ -416,22 +440,111 @@ useEffect(() => {
               myAcceptedJobs.map((job) => {
                 const isDone = job.status === 'COMPLETED';
                 const earned = Number(job.dailyWage || 0) * Number(job.durationDays || 1);
+                const farmLocation =
+                  job.locationName || job.farmerId?.location || 'Location not specified';
+                const myEntry = (job.acceptedWorkers || []).find(
+                  (w) => (w.workerId?._id || w.workerId) === worker._id
+                );
+                const isMapOpen = openMapJobId === job._id;
+                const mapEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(
+                  getDestination(job)
+                )}&t=&z=14&ie=UTF8&iwloc=&output=embed`;
+
                 return (
-                  <div key={job._id} className="worker-job-card">
-                    <div>
-                      <div className="worker-job-title-row">
-                        <h4 className="worker-job-title">{job.title}</h4>
-                        <span className="worker-crop-tag">{job.cropType}</span>
-                        <span className={isDone ? 'worker-done-badge' : 'worker-booked-badge'}>
-                          {isDone ? '✅ Completed & Paid' : '⏳ Booked • Scheduled'}
-                        </span>
+                  <div
+                    key={job._id}
+                    className="worker-job-card"
+                    style={{ flexDirection: 'column', alignItems: 'stretch' }}
+                  >
+                    {/* Top Row: Job Info on Left, Map & Directions Buttons on Right */}
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '14px'
+                      }}
+                    >
+                      <div style={{ flex: 1, minWidth: '250px' }}>
+                        <div className="worker-job-title-row">
+                          <h4 className="worker-job-title">{job.title}</h4>
+                          <span className="worker-crop-tag">{job.cropType}</span>
+                          <span className={isDone ? 'worker-done-badge' : 'worker-booked-badge'}>
+                            {isDone ? '✅ Completed & Paid' : '⏳ Booked • Scheduled'}
+                          </span>
+                        </div>
+
+                        <p className="worker-job-meta">
+                          💰 ₹{job.dailyWage}/day × {job.durationDays} days ={' '}
+                          <strong>₹{earned.toLocaleString()}</strong> &nbsp;|&nbsp;
+                          📅 {new Date(job.startDate).toLocaleDateString()} &nbsp;|&nbsp;
+                          🕒 {myEntry?.arrivalInfo || '8:00 AM on Start Date'}
+                        </p>
+
+                        <p className="worker-job-loc">
+                          📍 <strong>Farm Location:</strong> {farmLocation}
+                          {job.farmerId?.fullName && (
+                            <>
+                              {' '}
+                              &nbsp;|&nbsp; 👨‍🌾 <strong>Farmer:</strong> {job.farmerId.fullName}
+                            </>
+                          )}
+                          {job.farmerId?.phone && <> (📞 {job.farmerId.phone})</>}
+                        </p>
                       </div>
-                      <p className="worker-job-meta">
-                        💰 ₹{job.dailyWage}/day × {job.durationDays} days = <strong>₹{earned.toLocaleString()}</strong> &nbsp;|&nbsp;
-                        📍 {job.locationName} &nbsp;|&nbsp;
-                        📅 {new Date(job.startDate).toLocaleDateString()}
-                      </p>
+
+                      {/* Map & Route Controls */}
+                      <div className="worker-action-col" style={{ minWidth: '210px' }}>
+                        <button
+                          type="button"
+                          onClick={() => setOpenMapJobId(isMapOpen ? null : job._id)}
+                          style={{
+                            background: isMapOpen ? '#33691e' : '#e8f5e9',
+                            color: isMapOpen ? '#ffffff' : '#1b5e20',
+                            border: '1px solid #2e7d32',
+                            padding: '8px 14px',
+                            borderRadius: '8px',
+                            fontWeight: 'bold',
+                            fontSize: '13px',
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {isMapOpen ? '✖ Hide Map' : '🗺️ Show Map to Reach'}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => openDirectionsToFarm(job)}
+                          className="worker-accept-btn"
+                        >
+                          🧭 Get Directions to Farm
+                        </button>
+                      </div>
                     </div>
+
+                    {/* Full-Width Embedded Interactive Map (Expands cleanly below row) */}
+                    {isMapOpen && (
+                      <div
+                        style={{
+                          marginTop: '14px',
+                          width: '100%',
+                          borderRadius: '10px',
+                          overflow: 'hidden',
+                          border: '1px solid #a5d6a7'
+                        }}
+                      >
+                        <iframe
+                          title={`Map to ${farmLocation}`}
+                          src={mapEmbedUrl}
+                          width="100%"
+                          height="260"
+                          style={{ border: 0, display: 'block' }}
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                        />
+                      </div>
+                    )}
                   </div>
                 );
               })
